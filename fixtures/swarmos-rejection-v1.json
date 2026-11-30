@@ -1,0 +1,83 @@
+{
+  "completed": false,
+  "diff": "",
+  "execution_ms": 6804.479,
+  "memory_enabled": false,
+  "memory_hit": false,
+  "memory_source_run": null,
+  "message": "acceptance evidence missing or failed; acceptance requires a verified Git diff",
+  "patches_attempted": 1,
+  "project": "off",
+  "proposal_sha256": null,
+  "run_id": "b7983fdf-b563-412d-a546-91a8aec8b1b8",
+  "schema_version": 1,
+  "steps": [
+    {
+      "number": 1,
+      "result": "inspected:.",
+      "role": "planner",
+      "tool": "inspect_workspace"
+    },
+    {
+      "number": 2,
+      "result": "plan:bounded-coding-sequence",
+      "role": "planner",
+      "tool": "propose_plan"
+    },
+    {
+      "number": 3,
+      "result": "patch-attempted:1-file(s)",
+      "role": "implementer",
+      "tool": "apply_patch"
+    }
+  ],
+  "termination": "acceptance_failed",
+  "traces": [
+    {
+      "detail": "inspected:.",
+      "duration_ms": 0.139,
+      "kind": "operation",
+      "role": "planner",
+      "sequence": 1,
+      "started_at": "2026-11-30T19:45:22.952301+00:00",
+      "status": "succeeded",
+      "tool": "inspect_workspace"
+    },
+    {
+      "detail": "plan:bounded-coding-sequence",
+      "duration_ms": 0.033,
+      "kind": "operation",
+      "role": "planner",
+      "sequence": 2,
+      "started_at": "2026-11-30T19:45:22.952832+00:00",
+      "status": "succeeded",
+      "tool": "propose_plan"
+    },
+    {
+      "detail": "patch-attempted:1-file(s)",
+      "duration_ms": 29.252,
+      "kind": "operation",
+      "role": "implementer",
+      "sequence": 3,
+      "started_at": "2026-11-30T19:45:22.952967+00:00",
+      "status": "succeeded",
+      "tool": "apply_patch"
+    },
+    {
+      "detail": "acceptance_failed",
+      "duration_ms": 0.226,
+      "kind": "operation",
+      "role": "reviewer",
+      "sequence": 4,
+      "started_at": "2026-11-30T19:45:22.982528+00:00",
+      "status": "rejected",
+      "tool": "run_tests"
+    },
+    {
+      "kind": "termination",
+      "sequence": 5,
+      "status": "acceptance_failed",
+      "timestamp": "2026-11-30T19:45:22.982917+00:00"
+    }
+  ]
+}

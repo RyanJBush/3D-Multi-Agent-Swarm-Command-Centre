@@ -8,6 +8,19 @@ Repository: [RyanJBush/3D-Multi-Agent-Swarm-Command-Centre](https://github.com/R
 
 Local-only tool that validates a trace, replays it deterministically, and shows it in an accessible 2D table or a 3D agent graph, both driving one shared event inspector. Nothing is uploaded: files are read in the browser with `FileReader`, and the built page's CSP sets `connect-src 'none'`.
 
+## Inspect a recorded SwarmOS reviewer rejection
+
+1. In the [companion SwarmOS checkout](https://github.com/RyanJBush/Autonomous-Coding-Agent-with-MCP-and-Multi-Agent-Collaboration/tree/2c2443bb491474d7ccd1a6355edacc615da9f876), follow its environment setup and run `python -m swarmos evaluate-recovery --output evidence/recovery`. Open the resulting run directory and locate `off-rejection.json`. It contains the native exported summary for a bounded workflow on a disposable synthetic repository.
+2. In this viewer checkout, run `npm ci`, `npm run build`, then `npm run preview`. Open the local preview address and choose **Open trace file**. Select the SwarmOS file. The exact recording used for the checks is also included as [swarmos-rejection-v1.json](fixtures/swarmos-rejection-v1.json). Its SHA-256 is `4dcaeba5d260f31df9fe20cc826b88a7519381386b175cf8987b94987ade8141`. The [upstream recording](https://github.com/RyanJBush/Autonomous-Coding-Agent-with-MCP-and-Multi-Agent-Collaboration/blob/2c2443bb491474d7ccd1a6355edacc615da9f876/docs/media/recovery-v1/walkthrough-rejection.json) has the same bytes. A fresh run gets a different UUID and clock readings.
+3. At replay position 9 of 10 the reviewer call is open. Step forward once. **Prior handoff s4-handoff** shows the implementer-to-reviewer transition inferred from consecutive operations. **Failed call s4-call** identifies the attempted `run_tests`. **Explanation s4-result** shows `acceptance_failed` and the recorded message requiring a verified Git diff. The reviewer declined to start the test.
+4. Switch to **Graph (3D)**. Use the labelled failure marker or its keyboard equivalent, then the reviewer handoff edge. Return to **Table (2D)** to see the same selection at position 10. Step back to position 9 to hide the failure. With WebGL disabled the diagnostic stays available in the table.
+
+The importer accepts SwarmOS version 1 summaries with recorded operations and a final termination record. Each operation projects to a call and result, and each role change projects to a handoff. Event IDs are scoped to their run and the number in `s4-call` refers to source sequence 4. Result time is derived from start and elapsed duration at viewer millisecond precision. The inspector retains the source start, duration, terminal timestamp and diagnostic. Operation arguments and filesystem paths are absent from this log. A recovered run with no durable operations has no replayable events.
+
+To reproduce the browser check with the existing optional Playwright setup, run `npm run build` followed by `node scripts/swarmos-walkthrough.cjs`. It opens an ephemeral loopback preview and caches the application and renderer before disconnecting Chromium. The recorded JSON is then selected through the file control. No provider or remote service is involved.
+
+On Windows, Node 22.23.4 passed typecheck, all 272 tests and the production build. Playwright Chromium 153.0.8010.12 opened the pinned file with networking disabled. Both browser runs completed with zero import/replay network requests. The software-WebGL run selected the rendered rejection marker and recovered to the same 2D selection after forced context loss. The disabled-WebGL run inspected the same rejection through the table. Screen-reader behavior and hardware rendering remain unmeasured.
+
 ## Requirements
 
 Use Node.js 22.23.4 for the verified setup. Node 22.19.0 is below jsdom's supported version range. npm 10 or newer.
@@ -120,7 +133,7 @@ No participants have been recruited and no study has been run. This is a protoco
 ## Known limitations
 
 - The 2D/3D screen redesign (header, toolbar, status row, two-column layout, inspector, failure summary) is a visual and structural change. No usability improvement has been measured, and nothing here shows faster or more accurate diagnosis.
-- No SwarmOS integration, no SwarmOS trace inspected, and no verified ingestion of real SwarmOS traces. No live execution or multi-agent orchestration, no workflow editor, and no autonomous coding.
+- SwarmOS import covers native v1 summaries with recorded operation telemetry. The included walkthrough uses a deterministic recorded run on a synthetic fixture. The viewer performs local replay.
 - 3D checks ran in Chromium with a software WebGL renderer (SwiftShader). No GPU rendering and no performance measurements were taken; no performance claims are made. The 3D chunk is about 550 kB (137 kB gzip), loaded only on first use.
 - The 3D view has a fixed camera and no orbit controls; labels are canvas textures. Cleanup covers the geometries, materials, and map (label) textures the view owns, through `disposeObject3D` in `src/view3d.ts`, tested by `tests/view3d-cleanup.test.ts`. Edge and failure-marker objects, with their label textures, are disposed on every rebuild. The three node meshes and their label textures stay allocated until the view closes. Three.js's shared sprite geometry is not owned by the view and is not disposed. This was verified with a mocked renderer; GPU memory was not measured.
 - No axe/automated accessibility audit and no screen-reader testing of any kind.

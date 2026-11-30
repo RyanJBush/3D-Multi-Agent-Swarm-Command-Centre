@@ -27,10 +27,12 @@ export interface Trace {
   readonly schemaVersion: typeof SCHEMA_VERSION;
   readonly runId: string;
   readonly synthetic: boolean;
+  readonly source?: "swarmos-v1";
   readonly events: readonly TraceEvent[];
 }
 
 export type IssueCode =
+  | "BAD_SWARMOS_EXPORT"
   | "INVALID_JSON"
   | "NOT_OBJECT"
   | "BAD_SCHEMA_VERSION"
