@@ -63,7 +63,7 @@ export function mountApp(root: HTMLElement, initial: Trace | null, initialIssues
   const traceBadge = el("span", { id: "trace-badge", class: "badge" });
   const fileInput = el("input", { id: "file-input", class: "visually-hidden", type: "file", accept: "application/json,.json", "aria-describedby": "file-hint" });
   const fileLabel = el("label", { for: "file-input", class: "btn" }, "Open trace file");
-  const fileHint = el("span", { id: "file-hint", class: "note small" }, "JSON, read locally. Nothing is uploaded.");
+  const fileHint = el("span", { id: "file-hint", class: "note small" }, "Viewer trace or SwarmOS run-summary JSON. Read locally.");
   const fileBlock = el("div", { class: "file-block" });
   fileBlock.append(fileInput, fileLabel, fileHint);
   header.append(titleBlock, traceBadge, fileBlock);
@@ -298,6 +298,7 @@ export function mountApp(root: HTMLElement, initial: Trace | null, initialIssues
             const id = ancestor.eventId;
             b.addEventListener("click", () => controller?.select(id));
             cause.append(b, document.createTextNode(` · ${ancestor.agentRole} → ${display(ancestor.details["toAgentRole"])}`));
+            if (trace?.source === "swarmos-v1") cause.append(document.createTextNode(" (inferred from role order)"));
             failureBox.append(cause);
             break;
           }
@@ -439,7 +440,7 @@ export function mountApp(root: HTMLElement, initial: Trace | null, initialIssues
     btnPlay.textContent = s?.playing ? "Pause" : "Play";
     sliderValue.textContent = `${count} / ${total}`;
     runInfo.textContent = trace ? `Run ${trace.runId} \u00b7 ${total} events` : "No trace loaded.";
-    traceBadge.textContent = !trace ? "No trace" : trace.synthetic ? "Synthetic trace" : "Not synthetic";
+    traceBadge.textContent = !trace ? "No trace" : trace.source === "swarmos-v1" ? "SwarmOS run" : trace.synthetic ? "Synthetic trace" : "Not synthetic";
     traceBadge.className = `badge ${!trace ? "badge-none" : trace.synthetic ? "badge-synthetic" : "badge-real"}`;
     if (!s || !trace) {
       segApplied.textContent = "No trace loaded.";

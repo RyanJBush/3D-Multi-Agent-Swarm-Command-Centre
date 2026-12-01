@@ -1,3 +1,4 @@
+import { projectSwarmSummary } from "./swarmos";
 import {
   EVENT_TYPES,
   OUTCOMES,
@@ -224,6 +225,13 @@ export function validateTraceText(text: string): ValidationResult {
     data = JSON.parse(text);
   } catch (err) {
     return { ok: false, issues: [{ code: "INVALID_JSON", path: "$", message: `Invalid JSON: ${err instanceof Error ? err.message : String(err)}` }] };
+  }
+  if (isRec(data) && has(data, "schema_version") && !has(data, "schemaVersion")) {
+    const projection = projectSwarmSummary(data);
+    if ("issue" in projection) return { ok: false, issues: [projection.issue] };
+    const result = validateTrace({ ...projection, schemaVersion: SCHEMA_VERSION, synthetic: false });
+    if (result.ok) return { ...result, trace: Object.freeze({ ...result.trace, source: "swarmos-v1" }) };
+    return result;
   }
   return validateTrace(data);
 }
